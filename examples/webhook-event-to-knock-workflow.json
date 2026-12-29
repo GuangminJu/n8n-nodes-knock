@@ -1,0 +1,126 @@
+{
+  "name": "Webhook Event to Knock Multi-Channel Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "knock-order-event",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a7d1a5e0-1c4f-4a12-9b0d-100000000001",
+      "name": "Receive Application Event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "knock-order-event"
+    },
+    {
+      "parameters": {
+        "resource": "user",
+        "operation": "identify",
+        "userId": "={{ $json.body.recipient.id }}",
+        "identifyFields": {
+          "name": "={{ $json.body.recipient.name }}",
+          "email": "={{ $json.body.recipient.email }}",
+          "phoneNumber": "={{ $json.body.recipient.phone_number }}",
+          "timezone": "={{ $json.body.recipient.timezone || 'UTC' }}"
+        }
+      },
+      "id": "a7d1a5e0-1c4f-4a12-9b0d-100000000002",
+      "name": "Knock: Identify Recipient",
+      "type": "n8n-nodes-knock.knock",
+      "typeVersion": 1,
+      "position": [520, 300],
+      "credentials": {
+        "knockApi": {
+          "id": "knock-api-credential",
+          "name": "Knock API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "workflow",
+        "operation": "trigger",
+        "workflowKey": "={{ $('Receive Application Event').item.json.body.workflow_key || 'order-shipped' }}",
+        "recipients": "={{ JSON.stringify([$json.id]) }}",
+        "additionalFields": {
+          "actor": "={{ $('Receive Application Event').item.json.body.actor_id || '' }}",
+          "cancellationKey": "={{ $('Receive Application Event').item.json.body.event_id || '' }}",
+          "idempotencyKey": "={{ $('Receive Application Event').item.json.body.event_id || '' }}",
+          "tenant": "={{ $('Receive Application Event').item.json.body.tenant || '' }}",
+          "data": "={{ JSON.stringify($('Receive Application Event').item.json.body.data || {}) }}"
+        }
+      },
+      "id": "a7d1a5e0-1c4f-4a12-9b0d-100000000003",
+      "name": "Knock: Trigger Multi-Channel Workflow",
+      "type": "n8n-nodes-knock.knock",
+      "typeVersion": 1,
+      "position": [800, 300],
+      "credentials": {
+        "knockApi": {
+          "id": "knock-api-credential",
+          "name": "Knock API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'triggered', workflow_run_id: $json.workflow_run_id }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a7d1a5e0-1c4f-4a12-9b0d-100000000004",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1080, 300]
+    }
+  ],
+  "connections": {
+    "Receive Application Event": {
+      "main": [
+        [
+          {
+            "node": "Knock: Identify Recipient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knock: Identify Recipient": {
+      "main": [
+        [
+          {
+            "node": "Knock: Trigger Multi-Channel Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knock: Trigger Multi-Channel Workflow": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,55 @@
+{
+  "name": "n8n-nodes-knock",
+  "version": "1.0.0",
+  "description": "n8n community node for Knock (v1 REST API) — Workflows, Users, Objects, Subscriptions, and Messages",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "knock",
+    "knocklabs",
+    "notifications",
+    "workflows"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Mellos"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GuangminJu/n8n-nodes-knock.git"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "examples",
+    "LICENSE"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/KnockApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Knock/Knock.node.js"
+    ]
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "clean": "node -e \"const fs=require('node:fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('.test-dist',{recursive:true,force:true})\"",
+    "build:icons": "node -e \"const fs=require('node:fs');fs.mkdirSync('dist/nodes/Knock',{recursive:true});fs.copyFileSync('nodes/Knock/knock.svg','dist/nodes/Knock/knock.svg')\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json && npm run build:icons",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/*.test.js"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "n8n-workflow": "^3.7.3",
+    "typescript": "^5.9.3"
+  }
+}
