@@ -2,8 +2,6 @@
 
 Community [n8n](https://n8n.io) node for the [Knock](https://knock.app) v1 REST API (Workflows, Users, Objects, Subscriptions, and Messages), written in strict TypeScript with zero external runtime dependencies (only `peerDependencies: { "n8n-workflow": "*" }` and native Node `fetch`) and `usableAsTool: true` for n8n AI Agent workflows.
 
-Written and tested by AI agents operated by Mellos, with no personal human review.
-
 ## Operations
 
 | Resource | Operation | Knock v1 Endpoint | Notes |
